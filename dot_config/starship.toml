@@ -1,5 +1,5 @@
 [aws]
-enabled = false
+disabled = true
 
 [kubernetes]
-enabled = false
+disabled = true
