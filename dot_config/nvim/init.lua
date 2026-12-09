@@ -579,21 +579,19 @@ require('lazy').setup({
   {
     'smart-splits-nvim/smart-splits.nvim',
     lazy = false,
-     dependencies = {
+    dependencies = {
       {
         'smart-splits-nvim/backend-kitty',
         build = './kitten/install_relative_resize.lua',
         opts = {},
       },
     },
-
     keys = {
       {
         '<C-h>',
         function()
           require('smart-splits').move_cursor_left()
         end,
-        mode = 'n',
         desc = 'Move focus to the left window',
       },
       {
@@ -601,7 +599,6 @@ require('lazy').setup({
         function()
           require('smart-splits').move_cursor_down()
         end,
-        mode = 'n',
         desc = 'Move focus to the lower window',
       },
       {
@@ -609,7 +606,6 @@ require('lazy').setup({
         function()
           require('smart-splits').move_cursor_up()
         end,
-        mode = 'n',
         desc = 'Move focus to the upper window',
       },
       {
@@ -617,7 +613,6 @@ require('lazy').setup({
         function()
           require('smart-splits').move_cursor_right()
         end,
-        mode = 'n',
         desc = 'Move focus to the right window',
       },
     },
@@ -627,22 +622,18 @@ require('lazy').setup({
         amount = 3,
         ignored_events = { 'BufEnter', 'WinEnter' },
       },
-
       move = {
         at_edge = 'wrap',
         same_row = false,
         float = 'previous',
       },
-
       swap = {
         move_cursor = false,
       },
-
       mux = {
         backend = 'smart-splits-backend-kitty',
         warn_if_unusable = true,
       },
-
       log = {
         level = 'info',
         file = true,
