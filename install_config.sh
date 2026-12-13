@@ -24,17 +24,15 @@ find "$SOURCE_DIR" -mindepth 1 \( -type f -o -type l \) | while IFS= read -r src
 
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then
         if [ -f "$dest" ] && [ -f "$src" ] && ! cmp -s -- "$dest" "$src"; then
-            printf 'Diff for %s:\n' "$dest"
+            printf 'Diff for %s:\n' "$dest" | sed "s|$HOME|~|g"
             diff -u --color=auto -- "$dest" "$src" || true
         fi
 
         mkdir -p "$BACKUP_DIR/$(dirname -- "$mapped_path")"
         mv "$dest" "$BACKUP_DIR/$mapped_path"
-
-        printf 'Backed up %s\n' "$dest"
+        printf 'Backed up %s' "$dest" | sed "s|$HOME|~|g"
     fi
 
     ln -sfn "$src" "$dest"
-
-    printf 'Linked %s -> %s\n' "$dest" "$src"
+    printf 'Linked %s -> %s\n' "$dest" "$src" | sed "s|$HOME|~|g"
 done
