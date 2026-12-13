@@ -161,10 +161,14 @@ ln -sf "$APP_INSTALL_DIR/zoxide/zoxide" "$BIN_DIR/zoxide"
 # KITTY
 ###############################################################################
 install_tool kitty \
-    'https://github.com/kovidgoyal/kitty/releases/download/v0.50.0/kitty-0.50.0-x86_64.txz' \
-    'f04b11775574d6aabfb529b7e734cc0a7d7d12c7df9fb8ec1843e45420e514ee' 0
+    'https://github.com/kovidgoyal/kitty/releases/download/v0.51.1/kitty-0.51.1-x86_64.txz' \
+    'd309be978f017dbdcccae175d281092fefe7c8bc64478fa620581604ab0b53c0' 0
 ln -sf "$APP_INSTALL_DIR/kitty/bin/kitty" "$BIN_DIR/kitty"
 ln -sf "$APP_INSTALL_DIR/kitty/bin/kitten" "$BIN_DIR/kitten"
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+ln -sf "$APP_INSTALL_DIR/kitty/share/icons/hicolor/256x256/apps/kitty.png" \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps/kitty.png"
+gtk-update-icon-cache -f -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" >/dev/null 2>&1 || true
 
 ###############################################################################
 # SDKMAN
