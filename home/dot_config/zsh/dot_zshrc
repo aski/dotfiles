@@ -78,6 +78,10 @@ zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
 
+
+[[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/ff.zsh" ]] \
+    && source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/ff.zsh"
+
 [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] \
     && source "$SDKMAN_DIR/bin/sdkman-init.sh"
 
