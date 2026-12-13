@@ -90,12 +90,6 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
--- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
--- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
--- is not what someone will guess without a bit more experience.
---
--- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
--- or just use <C-\><C-n> to exit terminal mode
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 for key, dir in pairs { left = 'h', right = 'l', up = 'k', down = 'j' } do
@@ -109,8 +103,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('aski/highlight-yank', { clear = true }),
   callback = function()
-    -- TODO: on_yank is deprecated after 0.12, use vim.hl.hl_op()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -480,25 +473,6 @@ require('lazy').setup({
   },
 
   {
-    'DrKJeff16/project.nvim',
-    main = 'project',
-    event = 'VeryLazy',
-    dependencies = { 'ibhagwan/fzf-lua' },
-    opts = {
-      fzf_lua = {
-        enabled = true,
-      },
-    },
-    keys = {
-      {
-        '<leader>fp',
-        '<cmd>Project fzf-lua<cr>',
-        desc = 'Find Project (fzf-lua)',
-      },
-    },
-  },
-
-  {
     'neovim/nvim-lspconfig',
     dependencies = {
       'mason-org/mason.nvim',
@@ -573,6 +547,7 @@ require('lazy').setup({
 
   {
     'stevearc/oil.nvim',
+    enabled = false,
     opts = {},
   },
 
@@ -615,6 +590,34 @@ require('lazy').setup({
         end,
         desc = 'Move focus to the right window',
       },
+      {
+        '<A-h>',
+        function()
+          require('smart-splits').resize_left()
+        end,
+        desc = 'Resize split left',
+      },
+      {
+        '<A-j>',
+        function()
+          require('smart-splits').resize_down()
+        end,
+        desc = 'Resize split down',
+      },
+      {
+        '<A-k>',
+        function()
+          require('smart-splits').resize_up()
+        end,
+        desc = 'Resize split up',
+      },
+      {
+        '<A-l>',
+        function()
+          require('smart-splits').resize_right()
+        end,
+        desc = 'Resize split right',
+      },
     },
     opts = {
       ignored_buftypes = { 'nofile', 'quickfix', 'prompt' },
@@ -632,13 +635,13 @@ require('lazy').setup({
       },
       mux = {
         backend = 'smart-splits-backend-kitty',
-        warn_if_unusable = true,
+        warn_if_unusable = false,
       },
       log = {
         level = 'info',
         file = true,
       },
-    }
+    },
   },
 }, { rocks = { enabled = false } })
 

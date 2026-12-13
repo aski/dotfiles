@@ -120,8 +120,8 @@ ln -sf "$APP_INSTALL_DIR/rg/rg" "$BIN_DIR/rg"
 # NEOVIM
 ###############################################################################
 install_tool nvim \
-    'https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz' \
-    '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87'
+    'https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz' \
+    'c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0'
 ln -sf "$APP_INSTALL_DIR/nvim/bin/nvim" "$BIN_DIR/nvim"
 
 ###############################################################################
