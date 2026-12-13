@@ -62,6 +62,7 @@
     "HttpsOnlyMode": "force_enabled",
     "NetworkPrediction": false,
     "NewTabPage": false,
+    "NoDefaultBookmarks": true,
     "OfferToSaveLogins": false,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
@@ -76,6 +77,10 @@
       "OfflineApps": true,
       "Sessions": true,
       "SiteSettings": true
+    },
+    "SearchEngines": {
+      "Default": "DuckDuckGo",
+      "PreventInstalls": true
     },
     "SkipTermsOfUse": true
   }
