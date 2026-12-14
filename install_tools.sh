@@ -171,6 +171,15 @@ ln -sf "$APP_INSTALL_DIR/kitty/share/icons/hicolor/256x256/apps/kitty.png" \
 gtk-update-icon-cache -f -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" >/dev/null 2>&1 || true
 
 ###############################################################################
+# OBSIDIAN
+###############################################################################
+install_tool obsidian \
+    'https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz' \
+    '09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519' 1
+ln -sf "$APP_INSTALL_DIR/obsidian/obsidian" "$BIN_DIR/obsidian"
+ln -sf "$APP_INSTALL_DIR/obsidian/obsidian-cli" "$BIN_DIR/obsidian-cli"
+
+###############################################################################
 # SDKMAN
 ###############################################################################
 if [ ! -f "$APP_INSTALL_DIR/sdkman/bin/sdkman-init.sh" ]; then
