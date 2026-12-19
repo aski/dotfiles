@@ -120,8 +120,8 @@ ln -sf "$APP_INSTALL_DIR/rg/rg" "$BIN_DIR/rg"
 # NEOVIM
 ###############################################################################
 install_tool nvim \
-    'https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz' \
-    '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87'
+    'https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz' \
+    'c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0'
 ln -sf "$APP_INSTALL_DIR/nvim/bin/nvim" "$BIN_DIR/nvim"
 
 ###############################################################################
@@ -161,10 +161,23 @@ ln -sf "$APP_INSTALL_DIR/zoxide/zoxide" "$BIN_DIR/zoxide"
 # KITTY
 ###############################################################################
 install_tool kitty \
-    'https://github.com/kovidgoyal/kitty/releases/download/v0.50.0/kitty-0.50.0-x86_64.txz' \
-    'f04b11775574d6aabfb529b7e734cc0a7d7d12c7df9fb8ec1843e45420e514ee' 0
+    'https://github.com/kovidgoyal/kitty/releases/download/v0.51.1/kitty-0.51.1-x86_64.txz' \
+    'd309be978f017dbdcccae175d281092fefe7c8bc64478fa620581604ab0b53c0' 0
 ln -sf "$APP_INSTALL_DIR/kitty/bin/kitty" "$BIN_DIR/kitty"
 ln -sf "$APP_INSTALL_DIR/kitty/bin/kitten" "$BIN_DIR/kitten"
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+ln -sf "$APP_INSTALL_DIR/kitty/share/icons/hicolor/256x256/apps/kitty.png" \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps/kitty.png"
+gtk-update-icon-cache -f -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" >/dev/null 2>&1 || true
+
+###############################################################################
+# OBSIDIAN
+###############################################################################
+install_tool obsidian \
+    'https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz' \
+    '09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519' 1
+ln -sf "$APP_INSTALL_DIR/obsidian/obsidian" "$BIN_DIR/obsidian"
+ln -sf "$APP_INSTALL_DIR/obsidian/obsidian-cli" "$BIN_DIR/obsidian-cli"
 
 ###############################################################################
 # SDKMAN

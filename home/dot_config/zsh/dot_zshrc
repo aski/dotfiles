@@ -1,0 +1,121 @@
+typeset -U fpath
+
+set -o emacs
+
+# options
+setopt always_to_end
+setopt auto_cd
+setopt auto_pushd
+setopt complete_in_word
+setopt hist_expire_dups_first
+setopt hist_find_no_dups
+setopt hist_ignore_dups
+setopt hist_ignore_space
+setopt inc_append_history
+setopt interactive_comments
+setopt pushd_ignore_dups
+setopt share_history
+
+unsetopt list_beep
+unsetopt bang_hist
+unsetopt flow_control
+
+WORDCHARS=''
+
+ZSH_COMPDIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+ZSH_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+
+if [ -d "$ZSH_PLUGINS/zsh-users/zsh-completions" ]; then
+  fpath=("$ZSH_PLUGINS/zsh-users/zsh-completions/src" $fpath)
+fi
+
+[[ -d "$ZSH_COMPDIR" ]] || mkdir -p "$ZSH_COMPDIR"
+fpath=("$ZSH_COMPDIR" $fpath)
+
+(( $+commands[kubectl] ))   && [[ ! -s "$ZSH_COMPDIR/_kubectl" ]] && kubectl completion zsh > "$ZSH_COMPDIR/_kubectl"
+(( $+commands[helm] ))      && [[ ! -s "$ZSH_COMPDIR/_helm" ]]    && helm completion zsh > "$ZSH_COMPDIR/_helm"
+(( $+commands[rg] ))        && [[ ! -s "$ZSH_COMPDIR/_rg" ]]      && rg --generate complete-zsh > "$ZSH_COMPDIR/_rg"
+(( $+commands[fnm] ))       && [[ ! -s "$ZSH_COMPDIR/_fnm" ]]     && fnm completions --shell zsh > "$ZSH_COMPDIR/_fnm"
+(( $+commands[incus] ))     && [[ ! -s "$ZSH_COMPDIR/_incus" ]]  && incus completion zsh > "$ZSH_COMPDIR/_incus"
+
+(( $+commands[pipx] ))    && [[ -x "$HOME/.local/venv/bin/register-python-argcomplete" && ! -s "$ZSH_COMPDIR/_pipx" ]] \
+    && "$HOME/.local/venv/bin/register-python-argcomplete" -s zsh pipx > "$ZSH_COMPDIR/_pipx"
+
+[[ -f "$HOME/.local/opt/fd/autocomplete/_fd" && ! -s "$ZSH_COMPDIR/_fd" ]] \
+    && ln -sf "$HOME/.local/opt/fd/autocomplete/_fd" "$ZSH_COMPDIR/_fd"
+
+# set up completion menu
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'm:{a-zA-Z}={A-Z}{a-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+
+# set up weird terminal application mode stuff
+if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
+  zle-line-init()   { echoti smkx }
+  zle-line-finish() { echoti rmkx }
+  zle -N zle-line-init; zle -N zle-line-finish
+fi
+
+autoload -Uz compinit
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump"
+
+[ -f "$HOME/.config/shell/aliases" ] && source "$HOME/.config/shell/aliases"
+
+LOCAL_DIRCOLORS="${XDG_CONFIG_HOME:-$HOME/.config}/dir_colors"
+if [ -f "$LOCAL_DIRCOLORS" ]; then
+    CACHE_DIRCOLORS="${XDG_CACHE_HOME:-$HOME/.cache}/dircolors.zsh"
+    if [[ ! -f "$CACHE_DIRCOLORS" || "$LOCAL_DIRCOLORS" -nt "$CACHE_DIRCOLORS" ]]; then
+        [[ -d "${CACHE_DIRCOLORS:h}" ]] || mkdir -p "${CACHE_DIRCOLORS:h}"
+        dircolors -b "$LOCAL_DIRCOLORS" > "$CACHE_DIRCOLORS" 2>/dev/null
+    fi
+    source "$CACHE_DIRCOLORS"
+fi
+
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+
+(( $+commands[fzf] ))      && source <(fzf --zsh)
+(( $+commands[fnm] ))      && eval "$(fnm env --use-on-cd --shell zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
+
+
+[[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/ff.zsh" ]] \
+    && source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/ff.zsh"
+
+[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] \
+    && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+
+[ -f "${ZDOTDIR:-$HOME}/.zshrc.local" ] \
+    && source "${ZDOTDIR:-$HOME}/.zshrc.local"
+
+[ -f "$ZSH_PLUGINS/zsh-users/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh" ] \
+    && source "$ZSH_PLUGINS/zsh-users/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
+
+[ -f "$ZSH_PLUGINS/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh" ] \
+    && source "$ZSH_PLUGINS/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh"
+
+[ -f "$ZSH_PLUGINS/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh" ] \
+    && source "$ZSH_PLUGINS/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh"
+
+# use ctrl-y to accept auto suggestion
+(( $+widgets[autosuggest-accept] )) && {
+    bindkey -M emacs '^y' autosuggest-accept
+}
+
+# use up and down arrow for history substring search
+(( $+widgets[history-substring-search-up] )) && {
+    bindkey -M emacs '^P' history-substring-search-up
+    bindkey -M emacs '^N' history-substring-search-down
+}
+
+# use shift-tab to move backwards through the tab completion menu
+[[ -n ${terminfo[kcbt]} ]] && {
+    bindkey -M emacs "${terminfo[kcbt]}" reverse-menu-complete
+}
+
+# use delete key to delete characters
+[[ -n ${terminfo[kdch1]} ]] && {
+    bindkey -M emacs "${terminfo[kdch1]}" delete-char
+}
+
+# vim: set filetype=zsh :

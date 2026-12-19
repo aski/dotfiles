@@ -1,0 +1,66 @@
+[include]
+path = config.local
+
+[core]
+autocrlf = input
+commitGraph = true
+pager = less -FRSX
+quotepath = false
+untrackedCache = true
+fsmonitor = true
+
+[init]
+defaultBranch = main
+
+[gc]
+writeCommitGraph = true
+
+[color]
+diff = auto
+status = auto
+branch = auto
+interactive = auto
+ui = true
+
+[status]
+relativePaths = true
+
+[mergetool]
+keepBackup = false
+
+[difftool]
+prompt = false
+
+[help]
+autocorrect = false
+
+[push]
+default = simple
+autoSetupRemote = true
+
+[diff]
+tool = nvimdiff
+algorithm = histogram
+colorMoved = plain
+mnemonicPrefix = true
+
+[log]
+abbrevCommit = true
+follow = true
+decorate = full
+
+[fetch]
+prune = true
+
+[rerere]
+enabled = true
+
+[merge]
+conflictStyle = zdiff3
+
+[difftool "nvimdiff"]
+cmd = "nvim -d \"$LOCAL\" \"$REMOTE\""
+
+
+
+# vim: set filetype=gitconfig foldmethod=marker :

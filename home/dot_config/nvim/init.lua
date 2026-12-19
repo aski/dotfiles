@@ -90,12 +90,6 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
--- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
--- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
--- is not what someone will guess without a bit more experience.
---
--- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
--- or just use <C-\><C-n> to exit terminal mode
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 for key, dir in pairs { left = 'h', right = 'l', up = 'k', down = 'j' } do
@@ -109,8 +103,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('aski/highlight-yank', { clear = true }),
   callback = function()
-    -- TODO: on_yank is deprecated after 0.12, use vim.hl.hl_op()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -186,8 +179,10 @@ require('lazy').setup({
     },
     opts = {
       spec = {
-        { '<leader>f', group = '[F]ind' },
+        { '<leader>a', group = '[A]I' },
         { '<leader>c', group = '[C]ode' },
+        { '<leader>f', group = '[F]ind' },
+        { '<leader>g', group = '[G]it' },
         { '<leader>o', group = '[O]bsidian' },
       },
     },
@@ -205,83 +200,24 @@ require('lazy').setup({
       fzf.setup(opts)
       fzf.register_ui_select()
     end,
+
     keys = {
-      {
-        '<leader>ff',
-        function()
-          require('fzf-lua').files()
-        end,
-        desc = '[F]ind [F]iles in project directory',
-      },
-      {
-        '<leader>fg',
-        function()
-          require('fzf-lua').live_grep()
-        end,
-        desc = '[F]ind by [G]repping in project directory',
-      },
-      {
-        '<leader>fk',
-        function()
-          require('fzf-lua').keymaps()
-        end,
-        desc = '[F]ind [K]eymaps',
-      },
+      { '<leader>ff', '<cmd>FzfLua vcs_files<cr>', desc = '[F]ind [F]iles in project directory' },
+      { '<leader>fg', '<cmd>FzfLua live_grep<cr>', desc = '[F]ind by [G]repping in project directory' },
+      { '<leader>fk', '<cmd>FzfLua keymaps<cr>', desc = '[F]ind [K]eymaps' },
+      { '<leader>fd', '<cmd>FzfLua diagnostics_document<cr>', desc = '[F]ind [D]iagnostic' },
+      { '<leader>fh', '<cmd>FzfLua helptags<cr>', desc = '[F]ind [H]elp' },
+      { '<leader>fo', '<cmd>FzfLua oldfiles<cr>', desc = '[F]ind [O]ld Files' },
+      { '<leader>fr', '<cmd>FzfLua resume<cr>', desc = '[F]ind [R]esume' },
+      { '<leader>fw', '<cmd>FzfLua grep_cword<cr>', desc = '[F]ind current [W]ord' },
+      { '<leader>/', '<cmd>FzfLua lgrep_curbuf<cr>', desc = '[/] Live grep in current buffer' },
+      { '<leader><leader>', '<cmd>FzfLua buffers<cr>', desc = 'Find existing buffers' },
       {
         '<leader>fc',
         function()
           require('fzf-lua').files { cwd = vim.fn.stdpath 'config' }
         end,
         desc = '[F]ind in Neovim [C]onfig',
-      },
-      {
-        '<leader>fd',
-        function()
-          require('fzf-lua').diagnostics_document()
-        end,
-        desc = '[F]ind [D]iagnostic',
-      },
-      {
-        '<leader>fh',
-        function()
-          require('fzf-lua').helptags()
-        end,
-        desc = '[F]ind [H]elp',
-      },
-      {
-        '<leader>fo',
-        function()
-          require('fzf-lua').oldfiles()
-        end,
-        desc = '[F]ind [O]ld Files',
-      },
-      {
-        '<leader>fr',
-        function()
-          require('fzf-lua').resume()
-        end,
-        desc = '[F]ind [R]esume',
-      },
-      {
-        '<leader>fw',
-        function()
-          require('fzf-lua').grep_cword()
-        end,
-        desc = '[F]ind current [W]ord',
-      },
-      {
-        '<leader>/',
-        function()
-          require('fzf-lua').lgrep_curbuf()
-        end,
-        desc = '[/] Live grep in current buffer',
-      },
-      {
-        '<leader><leader>',
-        function()
-          require('fzf-lua').buffers()
-        end,
-        desc = 'Find existing buffers',
       },
     },
   },
@@ -312,6 +248,11 @@ require('lazy').setup({
         yaml = { 'prettier' },
         markdown = { 'prettier' },
         ['_'] = { 'trim_whitespace', 'trim_newlines' },
+      },
+      formatters = {
+        stylua = {
+          prepend_args = { '--indent-type', 'Spaces', '--indent-width', '2' },
+        },
       },
     },
     init = function()
@@ -480,25 +421,6 @@ require('lazy').setup({
   },
 
   {
-    'DrKJeff16/project.nvim',
-    main = 'project',
-    event = 'VeryLazy',
-    dependencies = { 'ibhagwan/fzf-lua' },
-    opts = {
-      fzf_lua = {
-        enabled = true,
-      },
-    },
-    keys = {
-      {
-        '<leader>fp',
-        '<cmd>Project fzf-lua<cr>',
-        desc = 'Find Project (fzf-lua)',
-      },
-    },
-  },
-
-  {
     'neovim/nvim-lspconfig',
     dependencies = {
       'mason-org/mason.nvim',
@@ -559,9 +481,15 @@ require('lazy').setup({
       'nvim-lua/plenary.nvim',
       'sindrets/diffview.nvim',
     },
+    integrations = {
+      diffview = true,
+    },
     cmd = 'Neogit',
     keys = {
       { '<leader>gg', '<cmd>Neogit<cr>', desc = 'Show Neogit UI' },
+    },
+    opts = {
+      graph_style = 'unicode',
     },
   },
 
@@ -573,51 +501,47 @@ require('lazy').setup({
 
   {
     'stevearc/oil.nvim',
+    enabled = true,
     opts = {},
   },
 
   {
     'smart-splits-nvim/smart-splits.nvim',
     lazy = false,
-     dependencies = {
+    dependencies = {
       {
         'smart-splits-nvim/backend-kitty',
         build = './kitten/install_relative_resize.lua',
         opts = {},
       },
     },
-
     keys = {
       {
-        '<C-h>',
+        '<A-h>',
         function()
           require('smart-splits').move_cursor_left()
         end,
-        mode = 'n',
         desc = 'Move focus to the left window',
       },
       {
-        '<C-j>',
+        '<A-j>',
         function()
           require('smart-splits').move_cursor_down()
         end,
-        mode = 'n',
         desc = 'Move focus to the lower window',
       },
       {
-        '<C-k>',
+        '<A-k>',
         function()
           require('smart-splits').move_cursor_up()
         end,
-        mode = 'n',
         desc = 'Move focus to the upper window',
       },
       {
-        '<C-l>',
+        '<A-l>',
         function()
           require('smart-splits').move_cursor_right()
         end,
-        mode = 'n',
         desc = 'Move focus to the right window',
       },
     },
@@ -627,27 +551,35 @@ require('lazy').setup({
         amount = 3,
         ignored_events = { 'BufEnter', 'WinEnter' },
       },
-
       move = {
         at_edge = 'wrap',
         same_row = false,
         float = 'previous',
       },
-
       swap = {
         move_cursor = false,
       },
-
       mux = {
         backend = 'smart-splits-backend-kitty',
-        warn_if_unusable = true,
+        warn_if_unusable = false,
       },
-
       log = {
         level = 'info',
         file = true,
       },
-    }
+    },
+  },
+  {
+    'olimorris/codecompanion.nvim',
+    dependencies = {
+      'nvim-lua/plenary.nvim',
+      'nvim-treesitter/nvim-treesitter',
+    },
+    opts = {
+      opts = {
+        log_level = 'DEBUG',
+      },
+    },
   },
 }, { rocks = { enabled = false } })
 

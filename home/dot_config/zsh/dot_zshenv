@@ -4,18 +4,26 @@ path=("$HOME/.local/bin" $path)
 export HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
 [[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}" >/dev/null 2>&1
 
-HISTSIZE=100000
+HISTSIZE=110000
 SAVEHIST=100000
 
 export LANG="en_US.UTF-8"
-export LC_ALL="en_US.UTF-8"
-export INPUTRC="${XDG_CONFIG_HOME:-$HOME/.config}/inputrc"
 
-export EDITOR='nvim'
-export VISUAL='nvim'
+[[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/inputrc" ]] && \
+    export INPUTRC="${XDG_CONFIG_HOME:-$HOME/.config}/inputrc"
+
+if (( $+commands[nvim] )); then
+    export EDITOR='nvim'
+    export VISUAL='nvim'
+    export MANPAGER="nvim +Man!"
+else
+    export EDITOR='vi'
+    export VISUAL='vi'
+fi
+
 export PAGER='less'
-export LESS='-R'
-export MANPAGER="nvim +Man!"
+export LESS='-R -F -X -i'
+export LESSHISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/lesshst"
 
 export ANSIBLE_NOCOWS=1
 export ANSIBLE_HOME="$HOME/.local/share/ansible"
@@ -23,6 +31,10 @@ export ANSIBLE_HOME="$HOME/.local/share/ansible"
 export MAVEN_OPTS='-Xmx4096m -Xms1024m'
 
 export NPM_CONFIG_CACHE="$HOME/.cache/npm"
+
+export SDKMAN_DIR="$HOME/.local/opt/sdkman"
+
+export HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=black,fg=cyan,bold'
 
 if (( $+commands[fd] )); then
     export FZF_DEFAULT_COMMAND='fd --type f'
