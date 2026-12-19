@@ -191,7 +191,6 @@ require('lazy').setup({
   { -- FUZZY FINDER
     'ibhagwan/fzf-lua',
     dependencies = { 'nvim-mini/mini.nvim' },
-    opts = {},
     -- needed in order to register ui select
     event = 'VeryLazy',
     config = function(_, opts)
@@ -401,14 +400,7 @@ require('lazy').setup({
     dependencies = 'rafamadriz/friendly-snippets',
     event = 'VimEnter',
     opts = {
-      keymap = {
-        preset = 'default',
-      },
-      appearance = {
-        nerd_font_variant = 'mono',
-      },
       sources = {
-        default = { 'lsp', 'path', 'snippets', 'buffer' },
         per_filetype = {
           lua = { inherit_defaults = true, 'lazydev' },
         },
@@ -417,7 +409,6 @@ require('lazy').setup({
         },
       },
     },
-    opts_extend = { 'sources.default' },
   },
 
   {
@@ -475,14 +466,10 @@ require('lazy').setup({
 
   {
     'NeogitOrg/neogit',
-    lazy = true,
     dependencies = {
       'ibhagwan/fzf-lua',
       'nvim-lua/plenary.nvim',
       'sindrets/diffview.nvim',
-    },
-    integrations = {
-      diffview = true,
     },
     cmd = 'Neogit',
     keys = {
@@ -490,19 +477,19 @@ require('lazy').setup({
     },
     opts = {
       graph_style = 'unicode',
+      integrations = {
+        diffview = true,
+      },
     },
   },
 
   {
     'folke/lazydev.nvim',
     ft = 'lua',
-    opts = {},
   },
 
   {
     'stevearc/oil.nvim',
-    enabled = true,
-    opts = {},
   },
 
   {
@@ -546,26 +533,9 @@ require('lazy').setup({
       },
     },
     opts = {
-      ignored_buftypes = { 'nofile', 'quickfix', 'prompt' },
-      resize = {
-        amount = 3,
-        ignored_events = { 'BufEnter', 'WinEnter' },
-      },
-      move = {
-        at_edge = 'wrap',
-        same_row = false,
-        float = 'previous',
-      },
-      swap = {
-        move_cursor = false,
-      },
       mux = {
         backend = 'smart-splits-backend-kitty',
         warn_if_unusable = false,
-      },
-      log = {
-        level = 'info',
-        file = true,
       },
     },
   },
