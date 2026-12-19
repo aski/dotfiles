@@ -47,12 +47,10 @@ vim.opt.winborder = 'rounded'
 vim.opt.confirm = true
 
 vim.diagnostic.config {
-  update_in_insert = false,
   severity_sort = true,
   float = { source = 'if_many' },
   underline = { severity = { min = vim.diagnostic.severity.WARN } },
   virtual_text = true,
-  virtual_lines = false,
 }
 
 -- [[ Basic Keymaps ]]
@@ -121,7 +119,6 @@ require('lazy').setup({
   {
     'tpope/vim-sleuth',
   },
-
   {
     'lewis6991/gitsigns.nvim',
     event = { 'BufReadPre', 'BufNewFile' },
@@ -214,7 +211,7 @@ require('lazy').setup({
         lua = { 'stylua' },
         python = { 'autopep8' },
         sh = { 'shfmt' },
-        xml = { 'xmlformatter' },
+        xml = { lsp_format = 'fallback' },
         yaml = { 'prettier' },
         markdown = { 'prettier' },
         ['_'] = { 'trim_whitespace', 'trim_newlines' },
@@ -298,7 +295,8 @@ require('lazy').setup({
       vim.api.nvim_create_autocmd('FileType', {
         group = vim.api.nvim_create_augroup('aski/treesitter', { clear = true }),
         callback = function(args)
-          if pcall(vim.treesitter.start, args.buf) and vim.bo[args.buf].filetype ~= 'ruby' then
+          local filetype = vim.bo[args.buf].filetype
+          if pcall(vim.treesitter.start, args.buf) and filetype ~= 'ruby' and filetype ~= 'xml' then
             vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
           end
         end,
@@ -393,11 +391,17 @@ require('lazy').setup({
     config = function()
       require('mason').setup()
 
-      local servers = { 'ansiblels', 'bashls', 'dockerls', 'lua_ls', 'marksman', 'yamlls' }
+      local servers = { 'ansiblels', 'bashls', 'dockerls', 'lemminx', 'lua_ls', 'marksman', 'yamlls' }
 
       require('mason-lspconfig').setup { ensure_installed = servers, automatic_enable = false }
 
       vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })
+      vim.lsp.config('lemminx', {
+        on_init = function(client)
+          -- disable strange lsp-based syntax highlights for xml
+          client.server_capabilities.semanticTokensProvider = nil
+        end,
+      })
       vim.lsp.enable(servers)
     end,
   },
@@ -445,6 +449,7 @@ require('lazy').setup({
     cmd = 'Neogit',
     keys = {
       { '<leader>gg', '<cmd>Neogit<cr>', desc = 'Show Neogit UI' },
+      { '<leader>gb', '<cmd>Neogit branch<cr>b', desc = 'Show Neogit UI' },
     },
     opts = {
       graph_style = 'unicode',
@@ -457,6 +462,12 @@ require('lazy').setup({
   {
     'folke/lazydev.nvim',
     ft = 'lua',
+    opts = {
+      library = {
+        { path = 'lazy.nvim', words = { 'LazySpec' } },
+        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
+      },
+    },
   },
 
   {
