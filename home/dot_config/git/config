@@ -1,67 +1,66 @@
 [include]
-    path          = config.local
+path = config.local
 
 [core]
-    autocrlf       = input
-    commitGraph    = true
-    pager          = less -FRSX
-    quotepath      = false
-    untrackedCache = true
-    fsmonitor      = true
+autocrlf = input
+commitGraph = true
+pager = less -FRSX
+quotepath = false
+untrackedCache = true
+fsmonitor = true
 
 [init]
-    defaultBranch = main
-
-[receive]
-    advertisePushOptions = true
+defaultBranch = main
 
 [gc]
-    writeCommitGraph     = true
+writeCommitGraph = true
 
 [color]
-    diff          = always
-    status        = auto
-    branch        = auto
-    interactive   = auto
-    ui            = true
+diff = auto
+status = auto
+branch = auto
+interactive = auto
+ui = true
 
 [status]
-    relativePaths = true
-
-[apply]
-    whitespace    = nowarn
+relativePaths = true
 
 [mergetool]
-    keepBackup    = false
+keepBackup = false
 
 [difftool]
-    prompt        = false
+prompt = false
 
 [help]
-    autocorrect   = 1
+autocorrect = false
 
 [push]
-    default         = simple
-    autoSetupRemote = true
+default = simple
+autoSetupRemote = true
 
 [diff]
-    tool          = vimdiff
-    algorithm     = histogram
+tool = nvimdiff
+algorithm = histogram
+colorMoved = plain
+mnemonicPrefix = true
 
 [log]
-    abbrevCommit  = true
-    follow        = true
-    decorate      = full
+abbrevCommit = true
+follow = true
+decorate = full
 
-[alias]
-    s             = status
-    co            = checkout
-    br            = branch
-    ci            = commit
-    df            = diff --color
-    d             = difftool
-    glog          = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset'
-    prune         = fetch --prune
-    squash-all    = "!f(){ git reset $(git commit-tree HEAD^{tree} -m \"${1:-A new start}\");};f"
+[fetch]
+prune = true
+
+[rerere]
+enabled = true
+
+[merge]
+conflictStyle = zdiff3
+
+[difftool "nvimdiff"]
+cmd = "nvim -d \"$LOCAL\" \"$REMOTE\""
+
+
 
 # vim: set filetype=gitconfig foldmethod=marker :
