@@ -5,63 +5,37 @@
 -- |_| |_|\_/ |_|_| |_| |_|  \___\___/|_| |_|_| |_|\__, |
 --                                                 |___/
 
--- Set leader key to space
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Set to true if you have a Nerd Font installed
 vim.g.have_nerd_font = true
 
--- Make line numbers default
 vim.opt.number = true
-
--- Enable mouse mode, can be useful for resizing splits for example!
 vim.opt.mouse = 'a'
-
--- Don't show the mode, since it's already in the status line
 vim.opt.showmode = false
-
--- Sync clipboard between OS and Neovim.
 vim.schedule(function()
   vim.opt.clipboard = 'unnamedplus'
 end)
 
--- Enable break indent
 vim.opt.breakindent = true
-
--- Save undo history
 vim.opt.undofile = true
 
--- Case-insensitive searching UNLESS \C or one or more capital letters
--- in the search term
+-- Smart case: searches are case-insensitive unless the query has uppercase.
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
--- Keep signcolumn on by default
 vim.opt.signcolumn = 'yes'
-
--- Decrease update time
 vim.opt.updatetime = 250
-
--- Decrease mapped sequence wait time
--- Displays which-key popup sooner
+-- Show which-key popups sooner.
 vim.opt.timeoutlen = 500
 
--- Configure how new splits should be opened
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 
--- Sets how neovim will display certain whitespace characters in the editor.
 vim.opt.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
-
--- Preview substitutions live, as you type!
 vim.opt.inccommand = 'split'
-
--- Show which line your cursor is on
 vim.opt.cursorline = true
-
--- Minimal number of screen lines to keep above and below the cursor.
 vim.opt.scrolloff = 5
 
 if vim.fn.has 'win32' == 1 then
@@ -83,10 +57,8 @@ vim.diagnostic.config {
 
 -- [[ Basic Keymaps ]]
 
--- Clear highlighted search on <Esc> in normal mode
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
--- Diagnostic keymaps
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
@@ -98,7 +70,6 @@ end
 
 -- [[ Basic Autocommands ]]
 
--- Highlight when yanking (copying) text
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('aski/highlight-yank', { clear = true }),
@@ -127,7 +98,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
--- disable remote plugin providers to stop warnings in :checkhealth
+-- Disable unused remote providers to avoid :checkhealth warnings.
 for _, p in ipairs { 'node', 'perl', 'python3', 'ruby' } do
   vim.g['loaded_' .. p .. '_provider'] = 0
 end
@@ -147,11 +118,11 @@ vim.opt.rtp:prepend(lazypath)
 
 -- [[ Configure and install plugins ]]
 require('lazy').setup({
-  { -- Detect tabstop and shiftwidth automatically
+  {
     'tpope/vim-sleuth',
   },
 
-  { -- Adds git related signs to the gutter, as well as utilities for managing changes
+  {
     'lewis6991/gitsigns.nvim',
     event = { 'BufReadPre', 'BufNewFile' },
     opts = {
@@ -188,10 +159,10 @@ require('lazy').setup({
     },
   },
 
-  { -- FUZZY FINDER
+  {
     'ibhagwan/fzf-lua',
     dependencies = { 'nvim-mini/mini.nvim' },
-    -- needed in order to register ui select
+    -- Required to register the UI select handler.
     event = 'VeryLazy',
     config = function(_, opts)
       local fzf = require 'fzf-lua'
@@ -221,7 +192,7 @@ require('lazy').setup({
     },
   },
 
-  { -- AUTOFORMAT
+  {
     'stevearc/conform.nvim',
     keys = {
       {
@@ -259,7 +230,7 @@ require('lazy').setup({
     end,
   },
 
-  { -- COLORSCHEME
+  {
     'folke/tokyonight.nvim',
     lazy = false,
     priority = 1000,
@@ -268,7 +239,7 @@ require('lazy').setup({
     end,
   },
 
-  { -- TODO HIGHLIGHTS
+  {
     'folke/todo-comments.nvim',
     event = 'VimEnter',
     dependencies = { 'nvim-lua/plenary.nvim' },
@@ -376,7 +347,7 @@ require('lazy').setup({
     end,
   },
 
-  { -- LINTING
+  {
     'mfussenegger/nvim-lint',
     event = { 'BufReadPre', 'BufNewFile' },
     config = function()
@@ -394,7 +365,7 @@ require('lazy').setup({
     end,
   },
 
-  { -- COMPLETION
+  {
     'saghen/blink.cmp',
     version = '1.*',
     dependencies = 'rafamadriz/friendly-snippets',
