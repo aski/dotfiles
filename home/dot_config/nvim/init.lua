@@ -116,9 +116,8 @@ vim.opt.rtp:prepend(lazypath)
 
 -- [[ Configure and install plugins ]]
 require('lazy').setup({
-  {
-    'tpope/vim-sleuth',
-  },
+  'tpope/vim-sleuth',
+
   {
     'lewis6991/gitsigns.nvim',
     event = { 'BufReadPre', 'BufNewFile' },
@@ -169,22 +168,89 @@ require('lazy').setup({
     end,
 
     keys = {
-      { '<leader>ff', '<cmd>FzfLua vcs_files<cr>', desc = '[F]ind [F]iles in project directory' },
-      { '<leader>fg', '<cmd>FzfLua live_grep<cr>', desc = '[F]ind by [G]repping in project directory' },
-      { '<leader>fk', '<cmd>FzfLua keymaps<cr>', desc = '[F]ind [K]eymaps' },
-      { '<leader>fd', '<cmd>FzfLua diagnostics_document<cr>', desc = '[F]ind [D]iagnostic' },
-      { '<leader>fh', '<cmd>FzfLua helptags<cr>', desc = '[F]ind [H]elp' },
-      { '<leader>fo', '<cmd>FzfLua oldfiles<cr>', desc = '[F]ind [O]ld Files' },
-      { '<leader>fr', '<cmd>FzfLua resume<cr>', desc = '[F]ind [R]esume' },
-      { '<leader>fw', '<cmd>FzfLua grep_cword<cr>', desc = '[F]ind current [W]ord' },
-      { '<leader>/', '<cmd>FzfLua lgrep_curbuf<cr>', desc = '[/] Live grep in current buffer' },
-      { '<leader><leader>', '<cmd>FzfLua buffers<cr>', desc = 'Find existing buffers' },
+      {
+        '<leader>ff',
+        function()
+          require('fzf-lua').vcs_files()
+        end,
+        desc = '[F]ind [F]iles in project directory',
+      },
+      {
+        '<leader>fg',
+        function()
+          require('fzf-lua').live_grep()
+        end,
+        desc = '[F]ind by [G]repping in project directory',
+      },
+      {
+        '<leader>fk',
+        function()
+          require('fzf-lua').keymaps()
+        end,
+        desc = '[F]ind [K]eymaps',
+      },
+      {
+        '<leader>fd',
+        function()
+          require('fzf-lua').diagnostics_document()
+        end,
+        desc = '[F]ind [D]iagnostic',
+      },
+      {
+        '<leader>fh',
+        function()
+          require('fzf-lua').helptags()
+        end,
+        desc = '[F]ind [H]elp',
+      },
+      {
+        '<leader>fo',
+        function()
+          require('fzf-lua').oldfiles()
+        end,
+        desc = '[F]ind [O]ld Files',
+      },
+      {
+        '<leader>fr',
+        function()
+          require('fzf-lua').resume()
+        end,
+        desc = '[F]ind [R]esume',
+      },
+      {
+        '<leader>fw',
+        function()
+          require('fzf-lua').grep_cword()
+        end,
+        desc = '[F]ind current [W]ord',
+      },
+      {
+        '<leader>/',
+        function()
+          require('fzf-lua').lgrep_curbuf()
+        end,
+        desc = '[/] Live grep in current buffer',
+      },
+      {
+        '<leader><leader>',
+        function()
+          require('fzf-lua').buffers()
+        end,
+        desc = 'Find existing buffers',
+      },
       {
         '<leader>fc',
         function()
           require('fzf-lua').files { cwd = vim.fn.stdpath 'config' }
         end,
         desc = '[F]ind in Neovim [C]onfig',
+      },
+      {
+        '<leader>fb',
+        function()
+          require('fzf-lua').git_branches()
+        end,
+        desc = '[F]ind Git [B]ranch',
       },
     },
   },
@@ -448,8 +514,11 @@ require('lazy').setup({
     },
     cmd = 'Neogit',
     keys = {
-      { '<leader>gg', '<cmd>Neogit<cr>', desc = 'Show Neogit UI' },
-      { '<leader>gb', '<cmd>Neogit branch<cr>b', desc = 'Show Neogit UI' },
+      {
+        '<leader>gg',
+        '<cmd>Neogit<cr>',
+        desc = 'Show Neogit UI',
+      },
     },
     opts = {
       graph_style = 'unicode',
