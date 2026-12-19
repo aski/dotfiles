@@ -56,12 +56,10 @@ vim.diagnostic.config {
   virtual_text = true,
 }
 
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
-
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
+vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 for key, dir in pairs { left = 'h', right = 'l', up = 'k', down = 'j' } do
@@ -70,7 +68,7 @@ end
 
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
-  group = vim.api.nvim_create_augroup('aski.highlight-yank', { clear = true }),
+  group = vim.api.nvim_create_augroup('aski.highlight_yank', { clear = true }),
   callback = function()
     vim.hl.hl_op()
   end,
@@ -78,7 +76,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 
 vim.api.nvim_create_autocmd('LspAttach', {
   desc = 'LSP keymaps',
-  group = vim.api.nvim_create_augroup('aski.lsp-attach', { clear = true }),
+  group = vim.api.nvim_create_augroup('aski.lsp_attach', { clear = true }),
   callback = function(args)
     local function map(keys, picker, desc, mode)
       vim.keymap.set(mode or 'n', keys, function()
@@ -96,7 +94,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
-local vault = vim.fn.expand '~/Documents/Obsidian Vault'
+local vault = vim.fs.joinpath(vim.env.HOME, 'Documents', 'Obsidian Vault')
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -527,12 +525,7 @@ require('lazy').setup({
   {
     'folke/lazydev.nvim',
     ft = 'lua',
-    opts = {
-      library = {
-        { path = 'lazy.nvim', words = { 'LazySpec' } },
-        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
-      },
-    },
+    opts = {},
   },
 
   {
