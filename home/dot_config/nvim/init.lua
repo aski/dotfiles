@@ -20,13 +20,11 @@ end)
 vim.opt.breakindent = true
 vim.opt.undofile = true
 
--- Smart case: searches are case-insensitive unless the query has uppercase.
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
 vim.opt.signcolumn = 'yes'
 vim.opt.updatetime = 250
--- Show which-key popups sooner.
 vim.opt.timeoutlen = 500
 
 vim.opt.splitright = true
@@ -46,6 +44,11 @@ vim.opt.winborder = 'rounded'
 
 vim.opt.confirm = true
 
+-- Disable unused remote providers to avoid :checkhealth warnings.
+for _, p in ipairs { 'node', 'perl', 'python3', 'ruby' } do
+  vim.g['loaded_' .. p .. '_provider'] = 0
+end
+
 vim.diagnostic.config {
   severity_sort = true,
   float = { source = 'if_many' },
@@ -53,11 +56,10 @@ vim.diagnostic.config {
   virtual_text = true,
 }
 
--- [[ Basic Keymaps ]]
-
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
+
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
@@ -66,11 +68,9 @@ for key, dir in pairs { left = 'h', right = 'l', up = 'k', down = 'j' } do
   vim.keymap.set('n', '<' .. key .. '>', ('<cmd>echo "Use %s to move!!"<CR>'):format(dir))
 end
 
--- [[ Basic Autocommands ]]
-
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
-  group = vim.api.nvim_create_augroup('aski/highlight-yank', { clear = true }),
+  group = vim.api.nvim_create_augroup('aski.highlight-yank', { clear = true }),
   callback = function()
     vim.hl.hl_op()
   end,
@@ -78,7 +78,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 
 vim.api.nvim_create_autocmd('LspAttach', {
   desc = 'LSP keymaps',
-  group = vim.api.nvim_create_augroup('aski/lsp-attach', { clear = true }),
+  group = vim.api.nvim_create_augroup('aski.lsp-attach', { clear = true }),
   callback = function(args)
     local function map(keys, picker, desc, mode)
       vim.keymap.set(mode or 'n', keys, function()
@@ -96,11 +96,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
--- Disable unused remote providers to avoid :checkhealth warnings.
-for _, p in ipairs { 'node', 'perl', 'python3', 'ruby' } do
-  vim.g['loaded_' .. p .. '_provider'] = 0
-end
-
 local vault = vim.fn.expand '~/Documents/Obsidian Vault'
 
 -- [[ Install `lazy.nvim` plugin manager ]]
@@ -116,7 +111,9 @@ vim.opt.rtp:prepend(lazypath)
 
 -- [[ Configure and install plugins ]]
 require('lazy').setup({
-  'tpope/vim-sleuth',
+  {
+    'tpope/vim-sleuth',
+  },
 
   {
     'lewis6991/gitsigns.nvim',
@@ -357,9 +354,10 @@ require('lazy').setup({
       }
 
       vim.treesitter.language.register('jinja', 'jinja2')
+      vim.treesitter.language.register('yaml', 'yaml.ansible')
 
       vim.api.nvim_create_autocmd('FileType', {
-        group = vim.api.nvim_create_augroup('aski/treesitter', { clear = true }),
+        group = vim.api.nvim_create_augroup('aski.treesitter', { clear = true }),
         callback = function(args)
           local filetype = vim.bo[args.buf].filetype
           if pcall(vim.treesitter.start, args.buf) and filetype ~= 'ruby' and filetype ~= 'xml' then
@@ -421,7 +419,7 @@ require('lazy').setup({
       }
 
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
-        group = vim.api.nvim_create_augroup('aski/lint', { clear = true }),
+        group = vim.api.nvim_create_augroup('aski.lint', { clear = true }),
         callback = function()
           require('lint').try_lint()
         end,
@@ -490,17 +488,15 @@ require('lazy').setup({
       workspaces = {
         {
           name = 'personal',
-          path = '~/Documents/Obsidian Vault',
+          path = vault,
         },
       },
     },
     keys = {
       {
         '<leader>ot',
-        function()
-          vim.cmd 'Obsidian today'
-        end,
-        desc = "Obsidian: today's note",
+        '<cmd>Obsidian today<cr>',
+        desc = "[O]bsidian: [T]oday's Note",
       },
     },
   },
@@ -517,7 +513,7 @@ require('lazy').setup({
       {
         '<leader>gg',
         '<cmd>Neogit<cr>',
-        desc = 'Show Neogit UI',
+        desc = 'Neo[G]it [G]UI',
       },
     },
     opts = {
@@ -541,6 +537,7 @@ require('lazy').setup({
 
   {
     'stevearc/oil.nvim',
+    opts = {},
   },
 
   {
@@ -590,6 +587,7 @@ require('lazy').setup({
       },
     },
   },
+
   {
     'olimorris/codecompanion.nvim',
     dependencies = {
