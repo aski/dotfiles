@@ -605,6 +605,17 @@ require("lazy").setup({
         },
       },
     },
+
+    {
+      "OXY2DEV/markview.nvim",
+      lazy = false,
+      dependencies = { "saghen/blink.cmp" },
+      opts = {
+        preview = {
+          icon_provider = "mini",
+        },
+      },
+    },
   },
 
   install = { colorscheme = { "tokyonight-night" } },
