@@ -24,6 +24,8 @@ unsetopt list_beep
 unsetopt bang_hist
 unsetopt flow_control
 
+HISTSIZE=110000
+SAVEHIST=100000
 WORDCHARS=''
 
 _zsh_comp_dir="${_data_dir}/zsh/site-functions"
