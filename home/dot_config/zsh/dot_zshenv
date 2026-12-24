@@ -28,8 +28,6 @@ export LESSHISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/lesshst"
 export ANSIBLE_NOCOWS=1
 export ANSIBLE_HOME="$HOME/.local/share/ansible"
 
-export MAVEN_OPTS='-Xmx4096m -Xms1024m'
-
 export NPM_CONFIG_CACHE="$HOME/.cache/npm"
 
 export SDKMAN_DIR="$HOME/.local/opt/sdkman"
