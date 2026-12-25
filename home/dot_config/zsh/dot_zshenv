@@ -22,6 +22,8 @@ export PAGER='less'
 export LESS='-R -F -X -i'
 export LESSHISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/lesshst"
 
+(( $+commands[xdg-open] )) && export BROWSER="xdg-open"
+
 export ANSIBLE_NOCOWS=1
 export ANSIBLE_HOME="$HOME/.local/share/ansible"
 
@@ -29,14 +31,10 @@ export NPM_CONFIG_CACHE="$HOME/.cache/npm"
 
 export SDKMAN_DIR="$HOME/.local/opt/sdkman"
 
-export HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=black,fg=cyan,bold'
-
 if (( $+commands[fd] )); then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
     export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
     export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 fi
-
-export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
 # vim: set filetype=zsh :

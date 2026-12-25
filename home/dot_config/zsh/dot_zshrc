@@ -28,6 +28,9 @@ HISTSIZE=110000
 SAVEHIST=100000
 WORDCHARS=''
 
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=black,fg=cyan,bold'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
 _cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}
 _config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
 _data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
