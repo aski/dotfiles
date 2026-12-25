@@ -1,0 +1,44 @@
+alias ls='ls --color=auto'
+alias ll='ls --format=long --human-readable --color=auto --group-directories-first --classify'
+alias lla='ls --format=long --almost-all --human-readable --color=auto --group-directories-first --classify'
+alias la='ls --almost-all'
+alias l='ls --format=vertical --classify'
+alias sl='ls'
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+alias ......='cd ../../../../..'
+
+alias grep='grep --color=auto --exclude-dir=.git'
+alias fgrep='grep --fixed-strings --color=auto --exclude-dir=.git'
+alias egrep='grep --extended-regexp --color=auto --exclude-dir=.git'
+
+alias g='git'
+
+alias vim='nvim'
+alias vi='nvim'
+alias v='nvim'
+
+alias cp='cp --verbose'
+alias mv='mv --verbose'
+alias rm='rm --verbose --interactive=once'
+
+alias mci='mvn clean install -DskipTests'
+
+(( $+commands[xdg-open] )) && alias open='xdg-open'
+
+if [[ -n $WAYLAND_DISPLAY ]] &&
+  (( $+commands[wl-copy] && $+commands[wl-paste] )); then
+  alias pbcopy='wl-copy'
+  alias pbpaste='wl-paste --no-newline'
+elif (( $+commands[xclip] )); then
+  alias pbcopy='xclip -selection clipboard'
+  alias pbpaste='xclip -selection clipboard -out'
+fi
+
+alias diskspace='du --separate-dirs | sort --numeric-sort --reverse | more'
+alias vimdiff='nvim --diff'
+
+# vim: set filetype=zsh :

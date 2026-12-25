@@ -149,8 +149,8 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M emacs '^X^E' edit-command-line
 
-[[ -f "$_config_dir/shell/aliases" ]] &&
-  source "$_config_dir/shell/aliases"
+[[ -f "$_config_dir/zsh/.zsh_aliases" ]] &&
+  source "$_config_dir/zsh/.zsh_aliases"
 
 [[ -f "${_config_dir}/zsh/.zshrc.local" ]] &&
   source "${_config_dir}/zsh/.zshrc.local"
