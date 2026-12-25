@@ -37,4 +37,6 @@ if (( $+commands[fd] )); then
     export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 fi
 
+export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
 # vim: set filetype=zsh :
