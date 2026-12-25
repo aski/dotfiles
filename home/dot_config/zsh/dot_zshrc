@@ -2,11 +2,6 @@ typeset -U fpath
 
 set -o emacs
 
-_config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
-_data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
-_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}
-mkdir -p "$_cache_dir"
-
 setopt always_to_end
 setopt auto_cd
 setopt auto_pushd
@@ -27,6 +22,11 @@ unsetopt flow_control
 HISTSIZE=110000
 SAVEHIST=100000
 WORDCHARS=''
+
+_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}
+_config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
+_data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
+_opt_dir="$HOME/.local/opt"
 
 _zsh_comp_dir="${_data_dir}/zsh/site-functions"
 _zsh_plugins_dir="${_data_dir}/zsh/plugins"
@@ -53,51 +53,27 @@ _generate_completion() {
 (( $+commands[rg] )) && _generate_completion rg rg --generate complete-zsh
 (( $+commands[fnm] )) && _generate_completion fnm fnm completions --shell zsh
 (( $+commands[incus] )) && _generate_completion incus incus completion zsh
+(( $+commands[pipx] )) && (( $+commands[register-python-argcomplete] )) &&
+  _generate_completion pipx register-python-argcomplete -s zsh pipx
 
-(( $+commands[pipx] )) && [[ -x "$HOME/.local/venv/bin/register-python-argcomplete" ]] \
-  && _generate_completion pipx "$HOME/.local/venv/bin/register-python-argcomplete" -s zsh pipx
+[[ -f "$_opt_dir/fd/autocomplete/_fd" && ! -e "$_zsh_comp_dir/_fd" ]] &&
+  ln -s "$_opt_dir/fd/autocomplete/_fd" "$_zsh_comp_dir/_fd"
 
-[[ -f "$HOME/.local/opt/fd/autocomplete/_fd" && ! -s "$_zsh_comp_dir/_fd" ]] \
-  && ln -s "$HOME/.local/opt/fd/autocomplete/_fd" "$_zsh_comp_dir/_fd"
-
-# set up completion menu
 zmodload zsh/complist
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'm:{a-zA-Z}={A-Z}{a-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
 
-# Terminal application mode
-if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
-  _zle-line-init()   { echoti smkx }
-  _zle-line-finish() { echoti rmkx }
-  zle -N _zle-line-init; zle -N _zle-line-finish
-fi
-
 autoload -Uz compinit
 compinit -d "${_cache_dir}/zcompdump"
 
-[[ -f "$_config_dir/shell/aliases" ]] && source "$_config_dir/shell/aliases"
-
-_local_dircolors="${_config_dir}/dir_colors"
-if (( $+commands[dircolors] )) && [[ -f "$_local_dircolors" ]]; then
-  _cache_dircolors="${_cache_dir}/dircolors.zsh"
-  if [[ ! -f "$_cache_dircolors" || "$_local_dircolors" -nt "$_cache_dircolors" ]]; then
-    mkdir -p "${_cache_dircolors:h}"
-    dircolors -b "$_local_dircolors" >| "$_cache_dircolors" 2>/dev/null
-  fi
-  [[ -f "$_cache_dircolors" ]] && source "$_cache_dircolors"
-fi
-
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
-
 _cmd_cache_dir="${_cache_dir}/zsh"
+mkdir -p "$_cmd_cache_dir"
+
 typeset -A _cmd_cache_init_commands=(
   fzf 'fzf --zsh'
-  fnm 'fnm env --use-on-cd --shell zsh'
   starship 'starship init zsh'
   zoxide 'zoxide init zsh'
 )
-
-mkdir -p "$_cmd_cache_dir"
 
 for tool args in "${(@kv)_cmd_cache_init_commands}"; do
   (( $+commands[$tool] )) || continue
@@ -109,32 +85,43 @@ for tool args in "${(@kv)_cmd_cache_init_commands}"; do
   unset _cache_file
 done
 
-unset _cmd_cache_init_commands _cmd_cache_dir
+_fzf_complete_git() {
+  if [[ "$1" == "git checkout "* ]]; then
+    _fzf_complete +m -- "$@" < <(git branch --format='%(refname:short)' 2>/dev/null)
+  else
+    _fzf_path_completion "$prefix" "$1"
+  fi
+}
 
-[[ -f "${_config_dir}/zsh/ff.zsh" ]] \
-    && source "${_config_dir}/zsh/ff.zsh"
+(( $+commands[fnm] )) &&
+  eval "$(fnm env --use-on-cd --shell zsh)"
 
-[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] \
-    && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+[[ -f "${_config_dir}/zsh/ff.zsh" ]] &&
+  source "${_config_dir}/zsh/ff.zsh"
 
-[[ -f "${ZDOTDIR:-$HOME}/.zshrc.local" ]] \
-  && source "${ZDOTDIR:-$HOME}/.zshrc.local"
+[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] &&
+  source "$SDKMAN_DIR/bin/sdkman-init.sh"
 
-[[ -f "$_zsh_plugins_dir/zsh-users/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh" ]] \
-  && source "$_zsh_plugins_dir/zsh-users/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
+for plugin in \
+  "$_zsh_plugins_dir/zsh-users/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh" \
+  "$_zsh_plugins_dir/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh"
+do
+  [[ -f "$plugin" ]] && source "$plugin"
+done
 
-[[ -f "$_zsh_plugins_dir/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh" ]] \
-    && source "$_zsh_plugins_dir/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh"
-
-[[ -f "$_zsh_plugins_dir/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh" ]] \
-  && source "$_zsh_plugins_dir/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh"
+# Use special keypad codes while editing command; restore normal mode afterward.
+if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
+  zle-line-init()   { echoti smkx }
+  zle-line-finish() { echoti rmkx }
+  zle -N zle-line-init; zle -N zle-line-finish
+fi
 
 # Use Ctrl-Y to accept an autosuggestion
 (( $+widgets[autosuggest-accept] )) && {
   bindkey -M emacs '^y' autosuggest-accept
 }
 
-# Use Up and Down for history substring search
+# Use Ctrl-P and Ctrl-N for history substring search
 (( $+widgets[history-substring-search-up] )) && {
   bindkey -M emacs '^P' history-substring-search-up
   bindkey -M emacs '^N' history-substring-search-down
@@ -150,13 +137,29 @@ unset _cmd_cache_init_commands _cmd_cache_dir
   bindkey -M emacs "${terminfo[kdch1]}" delete-char
 }
 
-unset _generate_completion
-unset _zsh_comp_dir
-unset _zsh_plugins_dir
-unset _local_dircolors
-unset _cache_dircolors
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M emacs '^X^E' edit-command-line
+
+[[ -f "$_config_dir/shell/aliases" ]] &&
+  source "$_config_dir/shell/aliases"
+
+[[ -f "${_config_dir}/zsh/.zshrc.local" ]] &&
+  source "${_config_dir}/zsh/.zshrc.local"
+
+unset _cache_dir
+unset _cmd_cache_dir
+unset _cmd_cache_init_commands
 unset _config_dir
 unset _data_dir
-unset _cache_dir
+unset _generate_completion
+unset _opt_dir
+unset _zsh_comp_dir
+
+# Load syntax highlighting after all custom widgets and hooks.
+[[ -f "$_zsh_plugins_dir/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh" ]] &&
+  source "$_zsh_plugins_dir/zsh-users/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh"
+
+unset _zsh_plugins_dir
 
 # vim: set filetype=zsh :

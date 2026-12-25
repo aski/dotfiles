@@ -32,9 +32,9 @@ export SDKMAN_DIR="$HOME/.local/opt/sdkman"
 export HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=black,fg=cyan,bold'
 
 if (( $+commands[fd] )); then
-    export FZF_DEFAULT_COMMAND='fd --type f'
-    export FZF_CTRL_T_COMMAND='fd --type f'
-    export FZF_ALT_C_COMMAND='fd --type d'
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 fi
 
 # vim: set filetype=zsh :
